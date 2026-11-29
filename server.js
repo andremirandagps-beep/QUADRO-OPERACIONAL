@@ -15,6 +15,7 @@ const { exec } = require('child_process');
 const database = require('./database.js');
 const iaService = require('./ia_service.js');
 const whatsappBot = require('./whatsapp_bot.js');
+const supabaseService = require('./supabase_service.js');
 
 const PORT = process.env.PORT || 3333;
 const BASE_DIR = __dirname;
@@ -79,6 +80,21 @@ async function handleApi(req, res, pathname, method) {
     res.end();
     return;
   }
+
+    // ======================================================
+    // ROTAS SUPABASE - INTEGRAÇÃO NUVEM COM SUPERVISAO360
+    // ======================================================
+    if (pathname === '/api/supabase/status' && method === 'GET') {
+      const status = await supabaseService.getStatusIntegracao();
+      sendJson(res, 200, status);
+      return;
+    }
+
+    if (pathname === '/api/supabase/sync' && (method === 'GET' || method === 'POST')) {
+      const resultado = await supabaseService.syncVisitasFromSupabase();
+      sendJson(res, 200, resultado);
+      return;
+    }
 
     // ======================================================
     // ROTAS IA - ATENDIMENTO & PAINEL DE CONTROLE
@@ -802,6 +818,12 @@ server.listen(PORT, () => {
   // Sincroniza imediatamente na inicialização e a cada 20 segundos
   sincronizarFilaNuvem();
   setInterval(sincronizarFilaNuvem, 20000);
+
+  // Sincronização em tempo real com o Supabase (Supervisao360)
+  supabaseService.syncVisitasFromSupabase().catch(() => {});
+  setInterval(() => {
+    supabaseService.syncVisitasFromSupabase().catch(() => {});
+  }, 60000);
 
   // Inicializa o Robô WhatsApp Bartolomeu automaticamente
   try {

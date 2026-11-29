@@ -26,5 +26,9 @@ database/*.db-shm
 cloudflared.exe
 tunnel-url.txt
 
+# Environment variables
+.env
+.env.local
+
 # Sessão WhatsApp Baileys
 auth_whatsapp_bartolomeu/
