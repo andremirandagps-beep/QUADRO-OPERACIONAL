@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GRUPO GPS &bull; QUADRO OPERACIONAL DE POSTOS &bull; TV 55" (MODO VISUALIZAÇÃO)</title>
+  <link rel="icon" type="image/png" href="logo-gps.png">
+
+  <!-- Fontes de Alta Legibilidade -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ======================================================== */
+    /* RESET & TEMA DARK OPERACIONAL PARA TV DE 55 POLEGADAS    */
+    /* ======================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-tv: #060a12;
+      --bg-surface: #0d1527;
+      --bg-surface-elevated: #131f38;
+      --border-color: rgba(255, 255, 255, 0.09);
+      --border-accent: rgba(59, 130, 246, 0.35);
+      --primary-blue: #2563eb;
+      --primary-green: #10b981;
+      --primary-amber: #f59e0b;
+      --primary-red: #ef4444;
+      --primary-purple: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-tv);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* SCROLLBAR MODERNA E DISCRETA */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+    }
+
+    /* ======================================================== */
+    /* 1. HEADER FIXO COMPACTO PARA TV 55" (100% LIMPO)         */
+    /* ======================================================== */
+    .tv-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 68px;
+      background: rgba(10, 16, 28, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 9999;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(37, 99, 235, 0.5));
+    }
+
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title-row h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-live-tv {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-live-tv .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse-dot 1.8s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    .header-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* STATS CHIPS RÁPIDOS NO HEADER */
+    .header-center-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tv-stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tv-stat-pill .val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      font-size: 0.85rem;
+    }
+
+    .tv-stat-pill.pill-ativos .val { color: #34d399; }
+    .tv-stat-pill.pill-ferias .val { color: #fbbf24; }
+    .tv-stat-pill.pill-postos .val { color: #60a5fa; }
+
+    /* RELÓGIO & PLANTÃO SUPERIOR */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .plantao-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    .plantao-chip-icon {
+      font-size: 1.1rem;
+    }
+
+    .plantao-chip-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plantao-chip-label {
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .plantao-chip-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plantao-chip-phone {
+      font-family: var(--font-mono);
+      color: #60a5fa;
+      font-size: 0.74rem;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-display {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+    }
+
+    .clock-date-display {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-fs-top {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .btn-fs-top:hover {
+      background: var(--primary-blue);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.5);
+    }
+
+    /* ======================================================== */
+    /* 2. CONTAINER 100% DO QUADRO OPERACIONAL                  */
+    /* ======================================================== */
+    .tv-quadro-container {
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* GRID EXPANSIVO DE POSTOS */
+    .posts-tv-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+    }
+
+    /* CARD INDIVIDUAL DE POSTO */
+    .tv-post-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+
+    .tv-post-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    /* HEADER DO POSTO */
+    .tv-post-header {
+      background: var(--bg-surface-elevated);
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tv-post-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tv-code-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(37, 99, 235, 0.5);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tv-cat-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .tv-cat-badge.portaria {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .tv-cat-badge.gestao {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c084fc;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+    }
+
+    .tv-post-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .tv-post-address {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 10px;
+    }
+
+    .tv-post-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    /* CORPO DO POSTO (DIVISÃO DE EQUIPES) */
+    .tv-post-body {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      background: rgba(7, 11, 20, 0.5);
+    }
+
+    /* Posto de Gestão tem coluna única com agrupamento por cargo */
+    .tv-post-body.gestao-full {
+      grid-template-columns: 1fr;
+    }
+
+    .tv-team-column {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tv-team-column.team-1 {
+      border-color: rgba(59, 130, 246, 0.3);
+      background: rgba(30, 64, 175, 0.08);
+    }
+
+    .tv-team-column.team-2 {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(6, 95, 70, 0.08);
+    }
+
+    .tv-team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tv-team-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-1 .tv-team-title { color: #93c5fd; }
+    .team-2 .tv-team-title { color: #6ee7b7; }
+
+    .tv-team-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    /* GRID DE CRACHÁS DENTRO DA EQUIPE */
+    .tv-crachas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    /* ======================================================== */
+    /* 3. CRACHÁ OPERACIONAL GRUPO GPS (TV 55" NITIDEZ MÁXIMA)  */
+    /* ======================================================== */
+    .tv-cracha {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tv-cracha:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Linha Superior do Crachá (Slot de Cordão + Marca GPS) */
+    .tv-cracha-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tv-cracha-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+
+    .tv-mini-logo {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .tv-lanyard-slot {
+      width: 32px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    /* Informações Principais do Colaborador */
+    .tv-cracha-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tv-cracha-photo-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #111a2e;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .tv-cracha-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tv-cracha-avatar {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .tv-cracha-data {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .tv-cracha-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-cracha-matricula {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    /* Tag de Função / Cargo */
+    .tv-role-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .tv-role-tag.gerente { background: rgba(225, 29, 72, 0.2); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.45); }
+    .tv-role-tag.coordenador { background: rgba(234, 88, 12, 0.2); color: #fdba74; border: 1px solid rgba(234, 88, 12, 0.45); }
+    .tv-role-tag.supervisor { background: rgba(147, 51, 234, 0.2); color: #d8b4fe; border: 1px solid rgba(147, 51, 234, 0.45); }
+    .tv-role-tag.lider { background: rgba(79, 70, 229, 0.2); color: #a5b4fc; border: 1px solid rgba(79, 70, 229, 0.45); }
+    .tv-role-tag.vigilante { background: rgba(37, 99, 235, 0.2); color: #93c5fd; border: 1px solid rgba(37, 99, 235, 0.45); }
+    .tv-role-tag.porteiro { background: rgba(13, 148, 136, 0.2); color: #5eead4; border: 1px solid rgba(13, 148, 136, 0.45); }
+    .tv-role-tag.folguista { background: rgba(217, 119, 6, 0.2); color: #fde68a; border: 1px solid rgba(217, 119, 6, 0.45); }
+    .tv-role-tag.default { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.2); }
+
+    /* Rodapé do Crachá (Escala e Status Operacional) */
+    .tv-cracha-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.68rem;
+    }
+
+    .tv-cracha-escala {
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-status-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 12px;
+    }
+
+    .tv-status-badge.ativo {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+    .tv-status-badge.ferias {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+    .tv-status-badge.afastado {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .status-dot-mini {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    /* ======================================================== */
+    /* 4. CONTROLE FLUTUANTE DISCRETO (AUTO-SCROLL PARA TV)    */
+    /* ======================================================== */
+    .tv-autoscroll-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 28px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 10000;
+      opacity: 0.25;
+      transition: opacity 0.3s;
+    }
+
+    .tv-autoscroll-bar:hover {
+      opacity: 1;
+    }
+
+    .btn-scroll-toggle {
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(37, 99, 235, 0.5);
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .scroll-status-text {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    /* SEM REGISTROS */
+    .empty-tv-hint {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================== -->
+  <!-- 1. HEADER COMPACTO E EXECUTIVO DA TV                     -->
+  <!-- ======================================================== -->
+  <header class="tv-header">
+    <div class="header-left">
+      <img src="logo-gps.png" alt="Logo Grupo GPS" class="header-logo" onerror="this.style.display='none'">
+      <div class="header-titles">
+        <div class="header-title-row">
+          <h1>GRUPO GPS &bull; QUADRO OPERACIONAL DE EFETIVO</h1>
+          <span class="badge-live-tv"><span class="live-dot"></span> TV 55" &bull; 100% VISUALIZAÇÃO</span>
+        </div>
+        <p class="header-sub">Painel Operacional Contínuo &bull; Postos de Trabalho, Crachás e Escalas</p>
+      </div>
+    </div>
+
+    <!-- ESTATÍSTICAS MACRO DOS POSTOS -->
+    <div class="header-center-stats">
+      <div class="tv-stat-pill pill-postos" title="Total de postos de trabalho">
+        <span>🏢 Postos:</span>
+        <span class="val" id="tv-stat-postos">--</span>
+      </div>
+      <div class="tv-stat-pill" title="Total de colaboradores alocados">
+        <span>👥 Efetivo:</span>
+        <span class="val" id="tv-stat-colabs">--</span>
+      </div>
+      <div class="tv-stat-pill pill-ativos" title="Colaboradores ativos">
+        <span>🟢 Ativos:</span>
+        <span class="val" id="tv-stat-ativos">--</span>
+      </div>
+      <div class="tv-stat-pill pill-ferias" title="Colaboradores em férias">
+        <span>🟡 Férias:</span>
+        <span class="val" id="tv-stat-ferias">--</span>
+      </div>
+    </div>
+
+    <!-- RELÓGIO & PLANTÃO SUPERIOR -->
+    <div class="header-right">
+      <div class="plantao-chip" id="tv-plantao-chip">
+        <span class="plantao-chip-icon" id="tv-plantao-icon">☀️</span>
+        <div class="plantao-chip-details">
+          <span class="plantao-chip-label" id="tv-plantao-label">Plantão Diurno</span>
+          <span class="plantao-chip-name" id="tv-plantao-name">
+            Wilson Navarro
+            <span class="plantao-chip-phone">(41) 99214-8064</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="clock-box">
+        <div class="clock-display" id="tv-clock">--:--:--</div>
+        <div class="clock-date-display" id="tv-date">--/--/----</div>
+      </div>
+
+      <button class="btn-fs-top" onclick="toggleFullScreen()" title="Alternar Tela Cheia (F11)">
+        <span>⛶</span> Tela Cheia
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. CONTEÚDO PRINCIPAL (TODOS OS POSTOS E CRACHÁS)         -->
+  <!-- ======================================================== -->
+  <main class="tv-quadro-container">
+    <div class="posts-tv-grid" id="tv-posts-grid">
+      <div class="empty-tv-hint">Carregando quadro operacional de postos e crachás...</div>
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 3. BARRA FLUTUANTE DE ROLAGEM AUTOMÁTICA (AUTO-SCROLL)   -->
+  <!-- ======================================================== -->
+  <div class="tv-autoscroll-bar" title="Rolagem automática suave pela TV (Atalho: Barra de Espaço)">
+    <span class="scroll-status-text" id="scroll-status-label">Auto-Scroll Ativo</span>
+    <button class="btn-scroll-toggle" onclick="toggleAutoScroll()" id="btn-scroll-toggle">
+      <span id="scroll-toggle-icon">⏸️</span>
+      <span id="scroll-toggle-text">Pausar</span>
+    </button>
+  </div>
+
+  <!-- Carrega base padrão caso esteja sem backend no momento -->
+  <script src="data.js"></script>
+
+  <!-- LÓGICA DO QUADRO PARA A TV DE 55" -->
+  <script>
+    (function () {
+      'use strict';
+
+      let state = {
+        posts: []
+      };
+
+      // ========================================================
+      // 1. RELÓGIO & PLANTÃO DINÂMICO
+      // ========================================================
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('tv-clock').textContent = `${hh}:${mm}:${ss}`;
+
+        const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+        document.getElementById('tv-date').textContent = now.toLocaleDateString('pt-BR', options);
+
+        const hour = now.getHours();
+        const isDiurno = (hour >= 7 && hour < 19);
+
+        const pIcon = document.getElementById('tv-plantao-icon');
+        const pLabel = document.getElementById('tv-plantao-label');
+        const pName = document.getElementById('tv-plantao-name');
+
+        if (isDiurno) {
+          pIcon.textContent = '☀️';
+          pLabel.textContent = 'Plantão Diurno (07h às 19h)';
+          pName.innerHTML = 'Wilson Navarro <span class="plantao-chip-phone">(41) 99214-8064</span>';
+        } else {
+          pIcon.textContent = '🌙';
+          pLabel.textContent = 'Plantão Noturno (19h às 07h)';
+          pName.innerHTML = 'Supervisor Noturno <span class="plantao-chip-phone">(41) 98472-1699</span>';
+        }
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // ========================================================
+      // 2. MODO TELA CHEIA (FULLSCREEN)
+      // ========================================================
+      window.toggleFullScreen = function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        }
+      };
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F11' || e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          window.toggleFullScreen();
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleAutoScroll();
+        }
+      });
+
+      // ========================================================
+      // 3. CARREGAMENTO DOS DADOS (API + FALLBACK DATA.JS)
+      // ========================================================
+      async function loadQuadroData() {
+        try {
+          const res = await fetch('/api/state').catch(() => null);
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.posts && data.posts.length > 0) {
+              state.posts = data.posts;
+              renderQuadro();
+              return;
+            }
+          }
+        } catch (err) {
+          console.log('Backend offline, usando dados locais de data.js:', err);
+        }
+
+        // Fallback para window.INITIAL_OPERATIONAL_DATA do data.js
+        if (window.INITIAL_OPERATIONAL_DATA && window.INITIAL_OPERATIONAL_DATA.posts) {
+          state.posts = window.INITIAL_OPERATIONAL_DATA.posts;
+          renderQuadro();
+        }
+      }
+
+      // ========================================================
+      // 4. RENDERIZAÇÃO DO QUADRO (100% LIMPO SEM FILTROS)
+      // ========================================================
+      function renderQuadro() {
+        const grid = document.getElementById('tv-posts-grid');
+        grid.innerHTML = '';
+
+        let totalColabs = 0;
+        let totalAtivos = 0;
+        let totalFerias = 0;
+
+        // Ordenar: Gestão Operacional em primeiro, depois por código/nome
+        const sortedPosts = [...state.posts].sort((a, b) => {
+          const isGestaoA = a.id === 'posto-gestao-operacional' || a.code === '00001';
+          const isGestaoB = b.id === 'posto-gestao-operacional' || b.code === '00001';
+          if (isGestaoA && !isGestaoB) return -1;
+          if (!isGestaoA && isGestaoB) return 1;
+          return (a.code || '').localeCompare(b.code || '');
+        });
+
+        sortedPosts.forEach(post => {
+          const employees = post.employees || [];
+          totalColabs += employees.length;
+
+          employees.forEach(e => {
+            if (e.status === 'Férias' || (e.observacoes && e.observacoes.toUpperCase().includes('FÉRIAS'))) {
+              totalFerias++;
+            } else {
+              totalAtivos++;
+            }
+          });
+
+          const isGestao = post.id === 'posto-gestao-operacional' || post.code === '00001' || (post.category && post.category.toLowerCase().includes('gestão'));
+
+          // Card do Posto
+          const postCard = document.createElement('div');
+          postCard.className = 'tv-post-card';
+
+          // Categoria CSS
+          let catClass = '';
+          if (isGestao) catClass = 'gestao';
+          else if (post.category === 'Portaria') catClass = 'portaria';
+
+          // Header do Posto
+          const header = document.createElement('div');
+          header.className = 'tv-post-header';
+          header.innerHTML = `
+            <div class="tv-post-title-wrap">
+              ${post.code ? `<span class="tv-code-badge">#${post.code}</span>` : ''}
+              <span class="tv-cat-badge ${catClass}">${post.category || 'Vigilância'}</span>
+              <h2 class="tv-post-name">${post.shortName || post.name}</h2>
+              ${post.address ? `
+                <span class="tv-post-address">
+                  📍 ${post.address}
+                </span>
+              ` : ''}
+            </div>
+            <span class="tv-post-count-badge">${employees.length} colaboradores</span>
+          `;
+          postCard.appendChild(header);
+
+          // Corpo com as equipes
+          const body = document.createElement('div');
+          body.className = `tv-post-body ${isGestao ? 'gestao-full' : ''}`;
+
+          if (isGestao) {
+            // Posto de Gestão: Exibe todos os gestores
+            const col = document.createElement('div');
+            col.className = 'tv-team-column';
+            col.innerHTML = `
+              <div class="tv-team-header">
+                <span class="tv-team-title" style="color: #c084fc;">👔 CORPO DE GESTÃO OPERACIONAL & ADMINISTRATIVA</span>
+                <span class="tv-team-count">${employees.length} gestores</span>
+              </div>
+            `;
+            const crachasGrid = document.createElement('div');
+            crachasGrid.className = 'tv-crachas-grid';
+            employees.forEach(colab => {
+              crachasGrid.appendChild(buildCracha(colab));
+            });
+            col.appendChild(crachasGrid);
+            body.appendChild(col);
+          } else {
+            // Postos Normais: Divisão Equipe 1 (Dias Ímpares) e Equipe 2 (Dias Pares)
+            const eq1Colabs = employees.filter(e => (e.equipe || '').includes('1') || (e.equipe || '').toLowerCase().includes('ímpar'));
+            const eq2Colabs = employees.filter(e => (e.equipe || '').includes('2') || (e.equipe || '').toLowerCase().includes('par'));
+            const outrosColabs = employees.filter(e => !eq1Colabs.includes(e) && !eq2Colabs.includes(e));
+
+            // Coluna Equipe 1
+            const col1 = document.createElement('div');
+            col1.className = 'tv-team-column team-1';
+            col1.innerHTML = `
+              <div class="tv-team-header">
+                <span class="tv-team-title">🛡️ EQUIPE 1 &bull; DIAS ÍMPARES</span>
+                <span class="tv-team-count">${eq1Colabs.length}</span>
+              </div>
+            `;
+            const grid1 = document.createElement('div');
+            grid1.className = 'tv-crachas-grid';
+            eq1Colabs.forEach(colab => grid1.appendChild(buildCracha(colab)));
+            if (eq1Colabs.length === 0) grid1.innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;padding:10px;">Nenhum colaborador nesta equipe</div>';
+            col1.appendChild(grid1);
+            body.appendChild(col1);
+
+            // Coluna Equipe 2
+            const col2 = document.createElement('div');
+            col2.className = 'tv-team-column team-2';
+            col2.innerHTML = `
+              <div class="tv-team-header">
+                <span class="tv-team-title">🛡️ EQUIPE 2 &bull; DIAS PARES</span>
+                <span class="tv-team-count">${eq2Colabs.length + outrosColabs.length}</span>
+              </div>
+            `;
+            const grid2 = document.createElement('div');
+            grid2.className = 'tv-crachas-grid';
+            [...eq2Colabs, ...outrosColabs].forEach(colab => grid2.appendChild(buildCracha(colab)));
+            if ((eq2Colabs.length + outrosColabs.length) === 0) grid2.innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;padding:10px;">Nenhum colaborador nesta equipe</div>';
+            col2.appendChild(grid2);
+            body.appendChild(col2);
+          }
+
+          postCard.appendChild(body);
+          grid.appendChild(postCard);
+        });
+
+        // Atualizar Contadores do Topo
+        document.getElementById('tv-stat-postos').textContent = sortedPosts.length;
+        document.getElementById('tv-stat-colabs').textContent = totalColabs;
+        document.getElementById('tv-stat-ativos').textContent = totalAtivos;
+        document.getElementById('tv-stat-ferias').textContent = totalFerias;
+      }
+
+      // Construtor do Crachá Individual
+      function buildCracha(colab) {
+        const card = document.createElement('div');
+        card.className = 'tv-cracha';
+
+        // Identificar Função/Cargo
+        const roleUpper = (colab.funcao || '').toUpperCase();
+        let roleClass = 'default';
+        if (roleUpper.includes('GERENTE')) roleClass = 'gerente';
+        else if (roleUpper.includes('COORDENADOR')) roleClass = 'coordenador';
+        else if (roleUpper.includes('SUPERVISOR')) roleClass = 'supervisor';
+        else if (roleUpper.includes('LIDER')) roleClass = 'lider';
+        else if (roleUpper.includes('VIGILANTE')) roleClass = 'vigilante';
+        else if (roleUpper.includes('PORTEIRO') || roleUpper.includes('CONTROL')) roleClass = 'porteiro';
+        else if (roleUpper.includes('FOLG') || roleUpper.includes('FER')) roleClass = 'folguista';
+
+        // Status
+        const isFerias = colab.status === 'Férias' || (colab.observacoes && colab.observacoes.toUpperCase().includes('FÉRIAS'));
+        let statusBadge = isFerias 
+          ? `<span class="tv-status-badge ferias"><span class="status-dot-mini"></span> Férias</span>`
+          : `<span class="tv-status-badge ativo"><span class="status-dot-mini"></span> Ativo</span>`;
+
+        // Foto ou Iniciais
+        let photoHtml = '';
+        if (colab.foto && colab.foto.startsWith('data:image')) {
+          photoHtml = `<img src="${colab.foto}" alt="${colab.nome}" class="tv-cracha-photo">`;
+        } else {
+          const parts = (colab.nome || 'GPS').trim().split(/\s+/);
+          const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+          photoHtml = `<span class="tv-cracha-avatar">${initials}</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="tv-cracha-topline">
+            <div class="tv-cracha-brand">
+              <img src="logo-gps.png" alt="GPS" class="tv-mini-logo" onerror="this.style.display='none'">
+              <span>GRUPO GPS</span>
+            </div>
+            <div class="tv-lanyard-slot"></div>
+          </div>
+
+          <div class="tv-cracha-main">
+            <div class="tv-cracha-photo-wrap">
+              ${photoHtml}
+            </div>
+            <div class="tv-cracha-data">
+              <span class="tv-cracha-name" title="${colab.nome}">${colab.nome}</span>
+              <span class="tv-cracha-matricula">Matrícula: ${colab.matricula || '---'}</span>
+              <span class="tv-role-tag ${roleClass}">${colab.funcao || 'Operacional'}</span>
+            </div>
+          </div>
+
+          <div class="tv-cracha-footer">
+            <span class="tv-cracha-escala" title="${colab.escala || '12x36'}">
+              ⏰ ${colab.escala || '12x36'}
+            </span>
+            ${statusBadge}
+          </div>
+        `;
+
+        return card;
+      }
+
+      // ========================================================
+      // 5. AUTO-SCROLL CONTÍNUO PARA A TV DE 55"
+      // ========================================================
+      let isScrolling = true;
+      let scrollSpeed = 1; // pixels por tick
+      let scrollDirection = 1; // 1 = descendo, -1 = subindo
+      let scrollTimer = null;
+
+      function startAutoScroll() {
+        if (scrollTimer) clearInterval(scrollTimer);
+        scrollTimer = setInterval(() => {
+          if (!isScrolling) return;
+
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          if (maxScroll <= 0) return;
+
+          window.scrollBy({ top: scrollSpeed * scrollDirection, behavior: 'auto' });
+
+          // Quando chegar no final da página, espera 3 segundos e volta ao topo suavemente
+          if (window.scrollY >= maxScroll - 5 && scrollDirection === 1) {
+            isScrolling = false;
+            setTimeout(() => {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              setTimeout(() => {
+                isScrolling = true;
+              }, 2500);
+            }, 3000);
+          }
+        }, 40);
+      }
+
+      window.toggleAutoScroll = function () {
+        isScrolling = !isScrolling;
+        const icon = document.getElementById('scroll-toggle-icon');
+        const text = document.getElementById('scroll-toggle-text');
+        const label = document.getElementById('scroll-status-label');
+
+        if (isScrolling) {
+          icon.textContent = '⏸️';
+          text.textContent = 'Pausar';
+          label.textContent = 'Auto-Scroll Ativo';
+        } else {
+          icon.textContent = '▶️';
+          text.textContent = 'Retomar';
+          label.textContent = 'Pausado (Espaço)';
+        }
+      };
+
+      // Inicializar
+      window.addEventListener('DOMContentLoaded', () => {
+        loadQuadroData();
+        startAutoScroll();
+
+        // Atualização automática dos dados da base a cada 30 segundos
+        setInterval(loadQuadroData, 30000);
+      });
+
+    })();
+  </script>
+</body>
+</html>
