@@ -18,10 +18,12 @@
     statusFilter: 'TODOS',
     searchQuery: '',
     sortBy: 'CRITICO_FIRST', // 'CRITICO_FIRST' ou 'NOME_ASC'
-    showLabels: true, // Nomes dos clientes e ruas visíveis permanentemente no mapa
+    showLabels: false, // Inicia limpo só com os marcadores numerados (usuário pode ativar nomes no botão)
     drawerOpen: false,
     map: null,
     markersLayer: null,
+    labelsLayer: null,
+    labelRefreshTimer: null,
     markerMap: {}, // postoId -> L.marker
     currentTileLayer: 'streets', // 'streets' (OpenStreetMap - ruas e cidades claras), 'voyager', 'dark'
     tileLayers: {}
@@ -51,24 +53,23 @@
     }
   };
 
-  function createCustomPinIcon(status) {
+  function createCustomPinIcon(status, orderNum) {
     const cfg = PIN_COLORS[status] || PIN_COLORS.CRITICO;
-    const svgHtml = `
-      <div class="pin-icon-wrap" title="${cfg.label}">
-        <svg class="pin-svg" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 0C7.16344 0 0 7.16344 0 16C0 26.5 16 40 16 40C16 40 32 26.5 32 16C32 7.16344 24.8366 0 16 0Z" fill="${cfg.fill}" stroke="${cfg.stroke}" stroke-width="1.5"/>
-          <circle cx="16" cy="15" r="9" fill="#0f172a" fill-opacity="0.85"/>
-        </svg>
-        <span class="pin-symbol">${cfg.symbol}</span>
+    const statusClass = (status || 'CRITICO').toLowerCase().replace('_', '-');
+    const displayNum = orderNum != null ? orderNum : cfg.symbol;
+    const html = `
+      <div class="bubble-pin ${statusClass}" title="${cfg.label}">
+        <span class="bubble-pin-num">${displayNum}</span>
+        <span class="bubble-pin-arrow"></span>
       </div>
     `;
 
     return L.divIcon({
       className: 'custom-map-pin',
-      html: svgHtml,
-      iconSize: [32, 40],
-      iconAnchor: [16, 40],
-      popupAnchor: [0, -38]
+      html,
+      iconSize: [32, 36],
+      iconAnchor: [16, 36],
+      popupAnchor: [0, -34]
     });
   }
 
@@ -118,7 +119,45 @@
     // Inicia com OpenStreetMap Standard com todas as ruas e nomes de cidades nítidos
     state.tileLayers.streets.addTo(state.map);
     state.currentTileLayer = 'streets';
-    state.markersLayer = L.layerGroup().addTo(state.map);
+
+    if (typeof L.markerClusterGroup === 'function') {
+      state.markersLayer = L.markerClusterGroup({
+        maxClusterRadius: 32,
+        spiderfyOnMaxZoom: true,
+        spiderfyDistanceMultiplier: 1.8,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        disableClusteringAtZoom: 14,
+        iconCreateFunction: function (cluster) {
+          const children = cluster.getAllChildMarkers();
+          let criticos = 0;
+          let atencao = 0;
+          let emDia = 0;
+          children.forEach(m => {
+            if (m._statusVisita === 'CRITICO') criticos++;
+            else if (m._statusVisita === 'ATENCAO') atencao++;
+            else emDia++;
+          });
+          const statusClass = criticos > 0 ? 'is-critico' : (atencao > 0 ? 'is-atencao' : 'is-em-dia');
+          const total = cluster.getChildCount();
+          const size = total >= 30 ? 48 : (total >= 10 ? 42 : 36);
+          const titleText = `${total} postos (${criticos} críticos, ${atencao} atenção, ${emDia} em dia) — Clique para expandir`;
+          return L.divIcon({
+            html: `<div class="gps-cluster-badge ${statusClass}" title="${titleText}"><span>${total}</span></div>`,
+            className: 'gps-cluster-icon',
+            iconSize: L.point(size, size),
+            iconAnchor: L.point(size / 2, size / 2)
+          });
+        }
+      }).addTo(state.map);
+
+      state.markersLayer.on('animationend spiderfied unspiderfied', scheduleRefreshLabels);
+    } else {
+      state.markersLayer = L.layerGroup().addTo(state.map);
+    }
+
+    state.labelsLayer = L.layerGroup().addTo(state.map);
+    state.map.on('zoomend moveend', scheduleRefreshLabels);
   }
 
   // Alternar entre camadas do mapa (Ruas -> Voyager -> Dark)
@@ -412,51 +451,190 @@
   }
 
   // ========================================================
-  // MARCADORES NO MAPA LEAFLET
+  // MARCADORES NO MAPA LEAFLET (CLUSTER + RÓTULOS INTELIGENTES)
   // ========================================================
+  function scheduleRefreshLabels() {
+    if (state.labelRefreshTimer) clearTimeout(state.labelRefreshTimer);
+    state.labelRefreshTimer = setTimeout(refreshSmartLabels, 60);
+  }
+
+  function buildTooltipInnerHtml(posto) {
+    const streetName = (posto.address || '').split('-')[0].replace(/^Av\.?\s*/i, 'Av. ').trim();
+    const statusClass = (posto.status_visita || 'CRITICO').toLowerCase().replace('_', '-');
+    return `
+      <div class="pin-map-tooltip smart-label ${statusClass}">
+        <span class="tooltip-title">${escapeHtml(posto.short_name || posto.name)}</span>
+        <span class="tooltip-sub">📍 ${escapeHtml(posto.cidade || 'PR')}${streetName ? ' • ' + escapeHtml(streetName) : ''}</span>
+      </div>
+    `;
+  }
+
+  function refreshSmartLabels() {
+    if (!state.labelsLayer || !state.map) return;
+    state.labelsLayer.clearLayers();
+    if (!state.showLabels) return;
+
+    const map = state.map;
+    const isCluster = typeof state.markersLayer.getVisibleParent === 'function';
+    const bounds = map.getBounds().pad(0.15);
+
+    const visibleItems = [];
+    const reservedBoxes = [];
+
+    // 1. Coletar marcadores individuais visíveis no viewport e reservar espaço dos pinos
+    state.postos.forEach(posto => {
+      const marker = state.markerMap[posto.id];
+      if (!marker || !state.markersLayer.hasLayer(marker)) return;
+
+      const latLng = marker.getLatLng();
+      if (!bounds.contains(latLng)) return;
+
+      if (isCluster) {
+        const parent = state.markersLayer.getVisibleParent(marker);
+        if (parent !== marker) {
+          // Pino está dentro de um cluster: reservar a área do cluster para nenhum label cobri-lo
+          if (parent && typeof parent.getLatLng === 'function') {
+            const cPt = map.latLngToContainerPoint(parent.getLatLng());
+            reservedBoxes.push({ x1: cPt.x - 24, y1: cPt.y - 24, x2: cPt.x + 24, y2: cPt.y + 24 });
+          }
+          return;
+        }
+      }
+
+      const pt = map.latLngToContainerPoint(latLng);
+      reservedBoxes.push({ x1: pt.x - 16, y1: pt.y - 40, x2: pt.x + 16, y2: pt.y + 2 });
+
+      const priority =
+        posto.id === state.selectedPostoId ? 0 :
+          posto.status_visita === 'CRITICO' ? 1 :
+            posto.status_visita === 'ATENCAO' ? 2 : 3;
+
+      visibleItems.push({ posto, marker, latLng, pt, priority });
+    });
+
+    // Ordenar por prioridade (selecionado e críticos primeiro)
+    visibleItems.sort((a, b) => a.priority - b.priority);
+
+    const LABEL_W = 176;
+    const LABEL_H = 38;
+    const GAP = 8;
+
+    // 8 posições candidatas ao redor do pino
+    const candidates = [
+      { ox: 0, oy: 22 },   // abaixo
+      { ox: 0, oy: -60 },  // acima
+      { ox: 106, oy: -20 },  // direita
+      { ox: -106, oy: -20 },  // esquerda
+      { ox: 96, oy: 22 },   // inf-dir
+      { ox: -96, oy: 22 },   // inf-esq
+      { ox: 96, oy: -58 },  // sup-dir
+      { ox: -96, oy: -58 }   // sup-esq
+    ];
+
+    function boxesOverlap(a, b) {
+      return !(a.x2 <= b.x1 || a.x1 >= b.x2 || a.y2 <= b.y1 || a.y1 >= b.y2);
+    }
+
+    visibleItems.forEach(item => {
+      let chosen = null;
+
+      for (const cand of candidates) {
+        const cx = item.pt.x + cand.ox;
+        const cy = item.pt.y + cand.oy;
+        const box = {
+          x1: cx - LABEL_W / 2 - GAP,
+          y1: cy - LABEL_H / 2 - GAP,
+          x2: cx + LABEL_W / 2 + GAP,
+          y2: cy + LABEL_H / 2 + GAP
+        };
+
+        const hasCollision = reservedBoxes.some(rb => boxesOverlap(box, rb));
+        if (!hasCollision) {
+          chosen = { ox: cand.ox, oy: cand.oy, box };
+          break;
+        }
+      }
+
+      // Se todas as posições colidirem neste nível de zoom, omite o rótulo fixo
+      // (o usuário ainda pode passar o mouse ou dar zoom para ver todos separados)
+      if (!chosen) return;
+
+      reservedBoxes.push(chosen.box);
+
+      const labelHtml = `
+        <div class="smart-label-wrap" style="transform: translate(calc(-50% + ${chosen.ox}px), calc(-50% + ${chosen.oy}px));">
+          ${buildTooltipInnerHtml(item.posto)}
+        </div>
+      `;
+
+      const labelIcon = L.divIcon({
+        className: 'smart-label-marker',
+        html: labelHtml,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+
+      const labelMarker = L.marker(item.latLng, {
+        icon: labelIcon,
+        zIndexOffset: item.posto.id === state.selectedPostoId ? 900 : 100
+      });
+
+      labelMarker.on('click', () => {
+        selectPosto(item.posto.id, true);
+      });
+
+      labelMarker.addTo(state.labelsLayer);
+    });
+  }
+
   function renderMapMarkers() {
     state.markersLayer.clearLayers();
+    if (state.labelsLayer) state.labelsLayer.clearLayers();
     state.markerMap = {};
 
+    const markersToAdd = [];
+
+    let pinOrder = 0;
     state.postos.forEach(posto => {
       if (!posto.latitude || !posto.longitude) return;
+      pinOrder += 1;
 
-      const icon = createCustomPinIcon(posto.status_visita);
+      const icon = createCustomPinIcon(posto.status_visita, pinOrder);
       const marker = L.marker([posto.latitude, posto.longitude], {
         icon,
         title: posto.name
       });
+      marker._statusVisita = posto.status_visita;
+      marker._postoData = posto;
 
       // Conteúdo do Popup
       const popupHtml = buildPopupContent(posto);
       marker.bindPopup(popupHtml, { maxWidth: 320 });
 
-      // Rótulo permanente no mapa com Nome do Cliente, Cidade e Rua
-      const streetName = (posto.address || '').split('-')[0].replace(/^Av\.?\s*/i, 'Av. ').trim();
-      const statusClass = posto.status_visita.toLowerCase().replace('_', '-');
-      const tooltipHtml = `
-        <div class="pin-map-tooltip ${statusClass}">
-          <span class="tooltip-title">${escapeHtml(posto.short_name || posto.name)}</span>
-          <span class="tooltip-sub">📍 ${escapeHtml(posto.cidade || 'PR')}${streetName ? ' • ' + escapeHtml(streetName) : ''}</span>
-        </div>
-      `;
-
-      if (state.showLabels) {
-        marker.bindTooltip(tooltipHtml, {
-          permanent: true,
-          direction: 'bottom',
-          className: `custom-map-tooltip ${statusClass}`,
-          offset: [0, 4]
-        });
-      }
+      // Tooltip ao passar o mouse (não permanente, para nunca empilhar)
+      const statusClass = (posto.status_visita || 'CRITICO').toLowerCase().replace('_', '-');
+      marker.bindTooltip(buildTooltipInnerHtml(posto), {
+        permanent: false,
+        direction: 'top',
+        className: `custom-map-tooltip ${statusClass}`,
+        offset: [0, -36]
+      });
 
       marker.on('click', () => {
         selectPosto(posto.id, false);
       });
 
-      marker.addTo(state.markersLayer);
+      markersToAdd.push(marker);
       state.markerMap[posto.id] = marker;
     });
+
+    if (typeof state.markersLayer.addLayers === 'function') {
+      state.markersLayer.addLayers(markersToAdd);
+    } else {
+      markersToAdd.forEach(m => m.addTo(state.markersLayer));
+    }
+
+    scheduleRefreshLabels();
   }
 
   function toggleLabels() {
@@ -472,7 +650,7 @@
       if (text) text.textContent = 'Nomes no Mapa: OFF';
     }
 
-    renderMapMarkers();
+    refreshSmartLabels();
   }
 
   function buildPopupContent(posto) {
@@ -533,6 +711,8 @@
         }
       }
     });
+
+    scheduleRefreshLabels();
   }
 
   function fitMapToMarkers() {
@@ -569,10 +749,19 @@
     // Centralizar e abrir popup no mapa
     const marker = state.markerMap[postoId];
     if (marker && panMap) {
-      state.map.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
-      setTimeout(() => {
-        marker.openPopup();
-      }, 350);
+      if (typeof state.markersLayer.zoomToShowLayer === 'function') {
+        state.markersLayer.zoomToShowLayer(marker, () => {
+          marker.openPopup();
+          scheduleRefreshLabels();
+        });
+      } else {
+        state.map.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
+        setTimeout(() => {
+          marker.openPopup();
+        }, 350);
+      }
+    } else {
+      scheduleRefreshLabels();
     }
   }
 
@@ -751,7 +940,7 @@
             if (items.length > 0) {
               checklistList = `<div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Itens verificados: ${items.join(' • ')}</div>`;
             }
-          } catch (e) {}
+          } catch (e) { }
         }
 
         const item = document.createElement('div');

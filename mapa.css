@@ -974,6 +974,156 @@ body {
 .pin-map-tooltip.atencao .tooltip-title { color: #fbbf24; }
 .pin-map-tooltip.critico .tooltip-title { color: #f87171; }
 
+/* PINOS NUMERADOS LIMPOS (ESTILO BALÃO BRANCO COM BORDA DE STATUS) */
+.bubble-pin {
+  position: relative;
+  width: 30px;
+  height: 28px;
+  background: #ffffff;
+  border-radius: 7px;
+  border: 2.5px solid #1d4ed8;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.bubble-pin:hover {
+  transform: scale(1.16) translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.6);
+  z-index: 999;
+}
+
+.bubble-pin-num {
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.bubble-pin-arrow {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid #1d4ed8;
+}
+
+.bubble-pin-arrow::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -4px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #ffffff;
+}
+
+.bubble-pin.em-dia { border-color: #059669; }
+.bubble-pin.em-dia .bubble-pin-num { color: #065f46; }
+.bubble-pin.em-dia .bubble-pin-arrow { border-top-color: #059669; }
+
+.bubble-pin.atencao { border-color: #d97706; }
+.bubble-pin.atencao .bubble-pin-num { color: #92400e; }
+.bubble-pin.atencao .bubble-pin-arrow { border-top-color: #d97706; }
+
+.bubble-pin.critico { border-color: #dc2626; }
+.bubble-pin.critico .bubble-pin-num { color: #991b1b; }
+.bubble-pin.critico .bubble-pin-arrow { border-top-color: #dc2626; }
+
+/* RÓTULOS INTELIGENTES SEPARADOS (SEM SOBREPOSIÇÃO) */
+.smart-label-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.smart-label-wrap {
+  position: relative;
+  display: inline-block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pin-map-tooltip.smart-label {
+  background-color: rgba(15, 23, 42, 0.94);
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 4px 8px;
+  min-width: 110px;
+  max-width: 176px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.pin-map-tooltip.smart-label:hover {
+  transform: scale(1.04);
+  border-color: #60a5fa;
+}
+
+.pin-map-tooltip.smart-label .tooltip-title,
+.pin-map-tooltip.smart-label .tooltip-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.pin-map-tooltip.smart-label.em-dia { border-left: 3px solid #10b981; }
+.pin-map-tooltip.smart-label.atencao { border-left: 3px solid #f59e0b; }
+.pin-map-tooltip.smart-label.critico { border-left: 3px solid #ef4444; }
+
+/* CLUSTERS DE POSTOS PRÓXIMOS */
+.gps-cluster-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.gps-cluster-badge {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  transition: transform 0.18s ease;
+}
+
+.gps-cluster-badge:hover {
+  transform: scale(1.1);
+}
+
+.gps-cluster-badge.is-critico {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.gps-cluster-badge.is-atencao {
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.gps-cluster-badge.is-em-dia {
+  background: linear-gradient(135deg, #10b981, #047857);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
 .map-tool-btn.active-tool {
   background-color: var(--color-gps-blue) !important;
   border-color: var(--color-gps-blue) !important;
